@@ -24,7 +24,7 @@ A lightweight, responsive, and interactive frontend chatbot interface built with
 <!-- Project Structure -->
 ## Project Structure
 
-```text
+
 MESSENGER-AI/
 ├── public/
 │   ├── index.html
@@ -39,7 +39,7 @@ MESSENGER-AI/
 ├── .env
 ├── .gitignore
 └── package.json
-```
+
 
 <!-- Getting Started -->
 ## Getting Started

@@ -10,6 +10,7 @@
 import express from "express";
 import dotenv from "dotenv";
 import { GoogleGenAI } from "@google/genai";
+import rateLimit from "express-rate-limit";
 
 // ======================================================
 // 2. LOAD ENVIRONMENT VARIABLES
@@ -32,7 +33,23 @@ app.use(express.json({ limit: "20kb" }));
 app.use(express.static("public"));
 
 // ======================================================
-// 5. INITIALIZE GEMINI
+// 5. CONFIGURE CHAT PROTECTION
+// ======================================================
+
+const chatLimiter = rateLimit({
+    windowMs: 60 * 1000, // 1 minute
+    limit: 10,           // Maximum 10 requests per minute
+
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+
+    message: {
+        error: "Too many messages. Please wait a minute before trying again."
+    }
+});
+
+// ======================================================
+// 6. INITIALIZE GEMINI
 // ======================================================
 
 const apiKey = process.env.GEMINI_API_KEY;
@@ -40,7 +57,7 @@ const ai = apiKey ? new GoogleGenAI({ apiKey }) : null;
 const MODEL = process.env.GEMINI_MODEL || "gemini-3.8-flash";
 
 // ======================================================
-// 6. CHATBOT PERSONALITY
+// 7. CHATBOT PERSONALITY
 // ======================================================
 
 const systemInstructions = `
@@ -65,7 +82,7 @@ Your name is Messenger AI.
 `;
 
 // ======================================================
-// 7. HOME ROUTE
+// 8. HOME ROUTE
 // ======================================================
 
 app.get("/", (req, res) => {
@@ -75,7 +92,7 @@ app.get("/", (req, res) => {
 });
 
 // ======================================================
-// 8. CHECK AI CONNECTION
+// 9. CHECK AI CONNECTION
 // ======================================================
 
 app.get("/api/status", (req, res) => {
@@ -87,11 +104,12 @@ app.get("/api/status", (req, res) => {
 });
 
 // ======================================================
-// 9. CHAT API ROUTE
+// 10. CHAT API ROUTE
 // ======================================================
 
-app.post("/api/chat", async (req, res) => {
+app.post("/api/chat", chatLimiter, async (req, res) => {
     try {
+
         if (!ai) {
             return res.status(503).json({
                 error: "Gemini API is not configured."
@@ -99,6 +117,8 @@ app.post("/api/chat", async (req, res) => {
         }
 
         const { message, history = [] } = req.body;
+
+        // VALIDATE MESSAGE
 
         if (
             typeof message !== "string" ||
@@ -109,17 +129,23 @@ app.post("/api/chat", async (req, res) => {
             });
         }
 
+        // LIMIT MESSAGE LENGTH
+
         if (message.length > 4000) {
             return res.status(400).json({
                 error: "Your message is too long."
             });
         }
 
+        // VALIDATE CONVERSATION HISTORY
+
         if (!Array.isArray(history)) {
             return res.status(400).json({
                 error: "Invalid conversation history."
             });
         }
+
+        // USE ONLY THE LAST 10 MESSAGES
 
         const recentHistory = history
             .filter(chat =>
@@ -130,6 +156,7 @@ app.post("/api/chat", async (req, res) => {
             .slice(-10);
 
         if (recentHistory.length > 0) {
+
             const lastMessage = recentHistory[recentHistory.length - 1];
 
             if (
@@ -139,6 +166,8 @@ app.post("/api/chat", async (req, res) => {
                 recentHistory.pop();
             }
         }
+
+        // PREPARE CONVERSATION
 
         const conversation = recentHistory.map(chat => ({
             role: chat.sender === "bot" ? "model" : "user",
@@ -158,6 +187,8 @@ app.post("/api/chat", async (req, res) => {
             ]
         });
 
+        // SEND REQUEST TO GEMINI
+
         const response = await ai.models.generateContent({
             model: MODEL,
             contents: conversation,
@@ -176,10 +207,14 @@ app.post("/api/chat", async (req, res) => {
             });
         }
 
+        // RETURN AI RESPONSE
+
         res.json({
             reply: aiReply
         });
+
     } catch (error) {
+
         console.error("Gemini API error:", error.message);
 
         res.status(500).json({
@@ -189,15 +224,19 @@ app.post("/api/chat", async (req, res) => {
 });
 
 // ======================================================
-// 10. START SERVER
+// 11. START SERVER
 // ======================================================
 
 app.listen(PORT, () => {
+
     console.log("----------------------------------");
     console.log("MESSENGER AI SERVER");
     console.log("----------------------------------");
     console.log(`Server: http://localhost:${PORT}`);
     console.log(`Gemini configured: ${Boolean(ai)}`);
     console.log(`Model: ${MODEL}`);
+    console.log("Rate protection: ENABLED");
+    console.log("Request limit: 10 messages per minute");
     console.log("----------------------------------");
+
 });
