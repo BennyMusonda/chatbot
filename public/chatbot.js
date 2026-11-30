@@ -564,15 +564,7 @@ window.addEventListener("online", updateConnectionStatus);
 window.addEventListener("offline", updateConnectionStatus);
 
 // ======================================================
-// 15. STARTUP
-// ======================================================
-loadMemory();
-loadChatHistory();
-updateConnectionStatus();
-textField.focus();
-
-// ======================================================
-// 15. MESSENGER AI - VOICE CHAT ENGINE
+// 15. VOICE CHAT ENGINE
 // ======================================================
 
 // HTML ELEMENTS
@@ -1130,5 +1122,9 @@ if (voiceMuteBtn) {
 
 
 // ======================================================
-// END OF MESSENGER AI VOICE CHAT
+// 16. STARTUP
 // ======================================================
+loadMemory();
+loadChatHistory();
+updateConnectionStatus();
+textField.focus();

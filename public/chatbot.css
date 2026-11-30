@@ -401,19 +401,6 @@ main {
     background: transparent;
 }
 
-.conversation-date {
-    align-self: center;
-
-    margin: 10px 0;
-
-    color: var(--ios-text-gray);
-
-    font-size: 10px;
-    font-weight: 600;
-
-    letter-spacing: 0.3px;
-}
-
 /* =========================================
    7. MESSAGE ROWS
 ========================================= */
@@ -512,37 +499,7 @@ main {
 }
 
 /* =========================================
-   11. TAPBACK REACTIONS
-========================================= */
-
-.tapback-reaction {
-    position: absolute;
-
-    top: -13px;
-    right: 8px;
-
-    display: flex;
-    justify-content: center;
-    align-items: center;
-
-    width: 30px;
-    height: 25px;
-
-    background: var(--ios-gray);
-
-    border: 2px solid white;
-
-    border-radius: 20px;
-
-    color: #ff2d55;
-
-    font-size: 12px;
-
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
-}
-
-/* =========================================
-   12. TYPING INDICATOR
+   11. TYPING INDICATOR
 ========================================= */
 
 .typing-indicator {
@@ -590,7 +547,7 @@ main {
 }
 
 /* =========================================
-   13. INPUT AREA
+   12. INPUT AREA
 ========================================= */
 
 .input-field {
@@ -642,7 +599,7 @@ main {
 }
 
 /* =========================================
-   14. SEND BUTTON
+   13. SEND BUTTON
 ========================================= */
 
 .send-btn {
@@ -689,7 +646,7 @@ main {
 }
 
 /* =========================================
-   18. LIVE VOICE CHAT DESIGN
+   14. LIVE VOICE CHAT DESIGN
 ========================================= */
 
 /* VOICE LAUNCH BUTTON */
@@ -731,6 +688,48 @@ main {
 
 .voice-launch-btn:active {
     transform: scale(0.94);
+}
+
+/* START TALKING BUTTON */
+
+.voice-preview-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    padding: 18px;
+
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 50%;
+
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+
+    font-family: "Montserrat", sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+
+    transition: all 0.3s ease;
+}
+
+.voice-preview-btn i {
+    font-size: 20px;
+    color: #ffffff;
+}
+
+.voice-preview-btn:hover {
+    background: rgba(255, 255, 255, 0.22);
+    transform: translateY(-3px);
+}
+
+.voice-preview-btn:active {
+    transform: scale(0.96);
 }
 
 
@@ -1461,7 +1460,6 @@ main {
         font-size: 25px;
     }
 }
-
 /* =========================================
    16. SMALL SCREEN ADJUSTMENTS
 ========================================= */
@@ -1501,46 +1499,4 @@ main {
     .splash-screen {
         transition: opacity 0.3s ease;
     }
-}
-
-/* START TALKING BUTTON */
-
-.voice-preview-btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-
-    padding: 18px 18px;
-
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    border-radius: 50%;
-
-    background: rgba(255, 255, 255, 0.12);
-    color: #ffffff;
-
-    font-family: "Montserrat", sans-serif;
-    font-size: 15px;
-    font-weight: 600;
-
-    cursor: pointer;
-
-    backdrop-filter: blur(15px);
-    -webkit-backdrop-filter: blur(15px);
-
-    transition: all 0.3s ease;
-}
-
-.voice-preview-btn i {
-    font-size: 20px;
-    color: #ffffff;
-}
-
-.voice-preview-btn:hover {
-    background: rgba(255, 255, 255, 0.22);
-    transform: translateY(-3px);
-}
-
-.voice-preview-btn:active {
-    transform: scale(0.96);
 }
