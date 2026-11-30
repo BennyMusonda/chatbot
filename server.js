@@ -30,7 +30,7 @@ const PORT = process.env.PORT || 3000;
 // ======================================================
 
 app.use(express.json({ limit: "20kb" }));
-app.use(express.static("public"));
+app.use(express.static("docs"));
 
 // ======================================================
 // 5. CONFIGURE CHAT PROTECTION
@@ -86,8 +86,8 @@ Your name is Messenger AI.
 // ======================================================
 
 app.get("/", (req, res) => {
-    res.sendFile("chatbot.html", {
-        root: "public"
+    res.sendFile("index.html", {
+        root: "docs"
     });
 });
 

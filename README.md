@@ -4,7 +4,7 @@
 <!-- Live Demo -->
 ## Live Demo
 
-[Open the live chatbot demo](https://bennymusonda.github.io/chatbot/public/).
+[Open the live chatbot demo](https://bennymusonda.github.io/chatbot/).
 
 <!-- About -->
 ## About
@@ -26,15 +26,15 @@ A lightweight, responsive, and interactive frontend chatbot interface built with
 
 
 MESSENGER-AI/
-├── public/
+├── docs/
 │   ├── index.html
 │   ├── chatbot.css
 │   ├── chatbot.js
 │   ├── knowledge/
 │   │   └── knowledge.js
 │   └── imgs/
-│       ├── benny 1.jpg.jpeg
-│       └── bot.jpg
+│       ├── Blue Chatbot Speech Bubble Icon.png
+│       └── Blue Gradient Robot Chat Bubble Logo.png
 ├── server.js
 ├── .env
 ├── .gitignore
@@ -46,4 +46,4 @@ MESSENGER-AI/
 
 1. Clone or download this repository.
 2. Open the project folder in your preferred code editor, such as Visual Studio Code.
-3. Open `public/index.html` in a modern web browser, or use a local development server (such as the Live Server extension for VS Code) to view the application.
+3. Open `docs/index.html` in a modern web browser, or use a local development server (such as the Live Server extension for VS Code) to view the application.
