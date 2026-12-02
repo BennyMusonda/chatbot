@@ -53,7 +53,9 @@ const chatLimiter = rateLimit({
 // ======================================================
 
 const apiKey = process.env.GEMINI_API_KEY;
-const ai = apiKey ? new GoogleGenAI({ apiKey }) : null;
+// Keep Gemini disabled until its current API terms have been reviewed for this consumer-facing service.
+const geminiEnabled = process.env.GEMINI_API_ENABLED === "true";
+const ai = apiKey && geminiEnabled ? new GoogleGenAI({ apiKey }) : null;
 const MODEL = process.env.GEMINI_MODEL || "gemini-3.8-flash";
 
 // ======================================================
@@ -110,9 +112,25 @@ app.get("/api/status", (req, res) => {
 app.post("/api/chat", chatLimiter, async (req, res) => {
     try {
 
+        if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)) {
+            return res.status(400).json({
+                error: "Please provide a valid request."
+            });
+        }
+
+        if (
+            req.body.adultConfirmed !== true ||
+            req.body.termsAccepted !== true ||
+            req.body.aiProcessingConsent !== true
+        ) {
+            return res.status(403).json({
+                error: "Age, Terms, and AI data-sharing consent are required."
+            });
+        }
+
         if (!ai) {
             return res.status(503).json({
-                error: "Gemini API is not configured."
+                error: "AI replies are not enabled for this deployment."
             });
         }
 
@@ -153,7 +171,11 @@ app.post("/api/chat", chatLimiter, async (req, res) => {
                 ["user", "bot"].includes(chat.sender) &&
                 typeof chat.message === "string"
             )
-            .slice(-10);
+            .slice(-6)
+            .map(({ sender, message }) => ({
+                sender,
+                message: message.slice(0, 1200)
+            }));
 
         if (recentHistory.length > 0) {
 

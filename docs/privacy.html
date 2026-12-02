@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f4f6f8">
+    <title>Privacy Policy | Messenger AI</title>
+    <link rel="stylesheet" href="./legal.css">
+</head>
+<body>
+    <header class="legal-header"><nav aria-label="Policy navigation">
+        <a href="./index.html">Messenger AI</a><a href="./terms.html">Terms</a><a href="./refund.html">Refunds</a><a href="./cookies.html">Cookies</a>
+    </nav></header>
+    <main class="legal-main">
+        <h1>Privacy Policy</h1>
+        <p><strong>Draft. Do not publish as a final policy until the highlighted business, jurisdiction, child-consent, and retention details are completed and reviewed.</strong></p>
+        <p>Effective date: [ADD EFFECTIVE DATE] · Last updated: December 2, 2026</p>
+        <p>This draft describes the current Messenger AI app as implemented in this repository. It is not a substitute for review against the laws where the operator and users are located.</p>
+        <div class="draft-notice">This policy is not final. Confirm Francify Technologies’ legal entity details, hosting/log retention, and provider terms before launch.</div>
+
+        <h2>Who is responsible</h2>
+        <div class="business-details">
+            <p>Operator: Francify Technologies (legal entity type and registration status to be confirmed)</p>
+            <p>Address supplied: Street of Chililabombe, 10101, Zambia</p>
+            <p>Privacy contact: francifytechnologieszambia@gmail.com</p>
+            <p>Operating country: Zambia. Intended governing jurisdiction: Republic of Zambia.</p>
+        </div>
+
+        <h2>Information this app uses</h2>
+        <ul>
+            <li><strong>Chat text.</strong> You can use built-in answers without allowing external AI processing. Only if you opt in through the AI data-sharing checkbox, and a compatible AI provider is enabled, the current message and up to six earlier messages (each capped at 1,200 characters) are sent through the app server to generate a reply. AI replies are disabled by default in this version. Do not submit passwords, financial details, health information, or other sensitive information.</li>
+            <li><strong>On-device storage.</strong> Chat history is kept in memory for the current page session. It is written to this browser’s local storage only if you choose “Allow chat history.” A local record of Terms acknowledgement, age self-attestation, and optional AI data-sharing choice is also stored so your choices can be remembered.</li>
+            <li><strong>Voice input.</strong> If you choose voice chat and grant microphone access, the browser’s speech-recognition implementation processes audio. The browser vendor may handle audio under its own terms; identify and link the applicable vendor before launch.</li>
+            <li><strong>Technical request data.</strong> The host and service providers may receive network/device information such as IP address, user agent, and request time. The app rate limiter keeps temporary per-IP counters in server memory. Hosting, security-log, backup, and retention settings must be confirmed for the deployed host before launch.</li>
+        </ul>
+
+        <h2>Why and how information is used</h2>
+        <p>Chat text is used to answer the question you submit, maintain up to ten recent messages on-device if you opt in, include up to six short prior messages for conversational context only if you separately opt in to AI data sharing, enforce rate limits, and protect the service from abuse. Change or withdraw that optional choice with “AI data sharing.” Confirm the appropriate legal basis under Zambia’s Data Protection Act, 2021 and any other applicable law before launch. No account, email signup, marketing profile, or analytics profile is implemented in this app code.</p>
+
+        <h2>Service providers and third parties</h2>
+        <ul>
+            <li><strong>Google Gemini API:</strong> the integration is disabled by default pending a terms review. If enabled under a compatible setup, it would receive the current message and up to six earlier messages (each capped at 1,200 characters). Google’s current <a href="https://ai.google.dev/gemini-api/terms">terms</a> say unpaid API content may be used to improve services and reviewed by people; paid API content is not used for product improvement but may be logged for safety and cached internationally. Confirm the actual billing tier and terms before enabling it.</li>
+            <li><strong>Google Fonts:</strong> fonts are requested from Google’s font service.</li>
+            <li><strong>Font Awesome via Cloudflare CDN:</strong> icon styles are requested from Cloudflare’s CDN.</li>
+            <li><strong>Browser speech recognition:</strong> voice recognition is provided by the user’s browser and may involve its vendor.</li>
+        </ul>
+        <p>The repository includes the Google GenAI SDK on the server. It does not include analytics, advertising, social-media, or payment SDKs. A separate audit is needed for the deployed hosting environment and any payment provider used outside this code.</p>
+
+        <h2>Storage, retention, and deletion</h2>
+        <p>Optional chat history stays in browser local storage until you delete it, clear browser data, or turn storage off using Privacy settings. “Delete my data” removes app-managed local chat, consent, and preference records from this browser. It cannot delete content already sent to an AI provider, speech-recognition providers, hosting, or other service providers. Their retention and deletion routes must be confirmed before launch. The app server does not store chat transcripts in a database; when a compatible AI provider is enabled and you opt in, the server forwards the request to that provider and keeps temporary in-memory rate-limit counters. Gemini is disabled by default.</p>
+
+        <h2>Children and teens</h2>
+        <p>The current age gate is a self-attestation, not independent age verification. The interface blocks users who select “under 18”; people under 18 must not use this prototype. Guardian email verification is not implemented. Even if guardian verification is later added, Google’s current Gemini API terms prohibit API clients that target or are likely to be accessed by under-18s, so teen access cannot be enabled while this API is used. For child data, section 17 of Zambia’s Data Protection Act, 2021 also requires parent/guardian consent and reasonable efforts to verify it. The Act is available from the <a href="https://www.dataprotection.gov.zm/wp-content/uploads/2024/06/Act-No.-3-The-Data-Protection-Act-2021_0-2.pdf">Data Protection Commission</a>.</p>
+
+        <h2>Your rights and choices</h2>
+        <p>Subject to applicable law, you may request access, correction, erasure, objection, restriction, or portability and may complain to the Data Protection Commission of Zambia. Contact <a href="mailto:francifytechnologieszambia@gmail.com">francifytechnologieszambia@gmail.com</a> for privacy requests. The operator must confirm its registration and response duties with the Commission before launch.</p>
+
+        <h2>Security and international transfers</h2>
+        <p>Google and hosting providers may process information outside Zambia. Confirm provider locations, transfer safeguards, and the deployed security configuration before launch. No security measure can guarantee that data will never be accessed or lost.</p>
+
+        <h2>Policy changes</h2>
+        <p>We will update the effective date and provide any notice required by law when this policy changes.</p>
+
+        <h2>Contact</h2>
+        <p>Francify Technologies · Street of Chililabombe, 10101, Zambia · <a href="mailto:francifytechnologieszambia@gmail.com">francifytechnologieszambia@gmail.com</a>.</p>
+    </main>
+    <footer class="legal-footer"><a href="./unsubscribe.html">Unsubscribe information</a></footer>
+</body>
+</html>

@@ -3,10 +3,10 @@
 ========================================= */
 
 :root {
-    --ios-blue: #007aff;
+    --ios-blue: #005bb5;
     --ios-blue-dark: #0063d1;
     --ios-gray: #e9e9eb;
-    --ios-text-gray: #8e8e93;
+    --ios-text-gray: #626269;
     --ios-border: #e5e5ea;
     --ios-green: #34c759;
     --ios-red: #ff3b30;
@@ -49,6 +49,15 @@ input {
 
 button {
     -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+    outline: 3px solid #003f91;
+    outline-offset: 3px;
 }
 
 /* =========================================
@@ -174,13 +183,13 @@ main {
 }
 
 .splash-content h1 span {
-    color: #dceeff;
+    color: var(--white);
 }
 
 .splash-content p {
     margin-top: 10px;
 
-    color: rgba(255, 255, 255, 0.85);
+    color: #ffffff;
 
     font-size: 13px;
     font-weight: 400;
@@ -225,7 +234,7 @@ main {
 
     text-align: center;
 
-    color: rgba(255, 255, 255, 0.65);
+    color: #ffffff;
 
     font-size: 11px;
 
@@ -304,8 +313,8 @@ main {
     justify-content: center;
     align-items: center;
 
-    width: 34px;
-    height: 34px;
+    width: 44px;
+    height: 44px;
 
     border: none;
     border-radius: 50%;
@@ -478,10 +487,6 @@ main {
    9. PROFILE IMAGES
 ========================================= */
 
-.message-row img {
-    display: none;
-}
-
 /* =========================================
    10. MESSAGE TIMESTAMPS
 ========================================= */
@@ -493,7 +498,7 @@ main {
 
     font-size: 9px;
 
-    opacity: 0.65;
+    opacity: 0.85;
 
     text-align: right;
 }
@@ -569,7 +574,7 @@ main {
 
 .input-field input {
     width: 100%;
-    height: 39px;
+    height: 44px;
 
     padding: 0 15px;
 
@@ -589,7 +594,7 @@ main {
 }
 
 .input-field input::placeholder {
-    color: #a1a1a6;
+    color: #626269;
 }
 
 .input-field input:focus {
@@ -607,8 +612,8 @@ main {
     justify-content: center;
     align-items: center;
 
-    width: 36px;
-    height: 36px;
+    width: 44px;
+    height: 44px;
 
     flex-shrink: 0;
 
@@ -656,8 +661,8 @@ main {
     justify-content: center;
     align-items: center;
 
-    width: 39px;
-    height: 39px;
+    width: 44px;
+    height: 44px;
 
     flex-shrink: 0;
 
@@ -666,8 +671,8 @@ main {
 
     background: linear-gradient(
         135deg,
-        #00a8ff,
-        #0063d1
+        #0063d1,
+        #004a9f
     );
 
     color: white;
@@ -848,8 +853,8 @@ main {
     justify-content: center;
     align-items: center;
 
-    width: 42px;
-    height: 42px;
+    width: 44px;
+    height: 44px;
 
     border: 1px solid rgba(255, 255, 255, 0.12);
 
@@ -1115,7 +1120,7 @@ main {
 
     margin-top: 11px;
 
-    color: rgba(255, 255, 255, 0.65);
+    color: #ffffff;
 
     font-size: 12px;
     line-height: 1.6;
@@ -1190,7 +1195,7 @@ main {
 
     background: transparent;
 
-    color: rgba(255, 255, 255, 0.8);
+    color: #ffffff;
 
     font-size: 10px;
 
@@ -1276,7 +1281,7 @@ main {
 
     text-align: center;
 
-    color: rgba(255, 255, 255, 0.38);
+    color: #ffffff;
 
     font-size: 10px;
 
@@ -1405,18 +1410,19 @@ main {
 @media (max-width: 600px) {
     body {
         background: white;
+        height: var(--app-height, 100dvh);
+        min-height: 0;
+        align-items: stretch;
     }
 
     main {
         width: 100%;
 
-        height: 100vh;
-        height: 100dvh;
+        height: var(--app-height, 100dvh);
 
         max-height: none;
 
-        min-height: 100vh;
-        min-height: 100dvh;
+        min-height: 0;
 
         margin: 0;
 
@@ -1447,6 +1453,21 @@ main {
         padding: 10px 12px;
     }
 
+    .app-footer {
+        padding: 6px 8px max(6px, env(safe-area-inset-bottom));
+    }
+
+    .app-footer nav,
+    .data-controls {
+        gap: 8px;
+    }
+
+    .app-footer a,
+    .app-footer button {
+        min-height: 44px;
+        font-size: 12px;
+    }
+
     .splash-screen {
         border-radius: 0;
     }
@@ -1458,6 +1479,177 @@ main {
 
     .splash-content h1 {
         font-size: 25px;
+    }
+}
+
+/* PRIVACY, CONSENT, AND DATA CONTROLS */
+
+.consent-dialog {
+    width: min(92vw, 480px);
+    max-height: min(90dvh, 720px);
+    margin: auto;
+    padding: 24px;
+    border: 1px solid var(--ios-border);
+    border-radius: 20px;
+    color: #1c1c1e;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.24);
+}
+
+.consent-dialog::backdrop {
+    background: rgba(10, 20, 35, 0.72);
+}
+
+.consent-dialog h1,
+.storage-banner h2 {
+    margin-bottom: 10px;
+    font-size: 20px;
+}
+
+.consent-dialog p,
+.storage-banner p {
+    margin: 0 0 14px;
+    line-height: 1.5;
+}
+
+.consent-dialog a,
+.storage-banner a,
+.app-footer a {
+    color: #004a9f;
+}
+
+.consent-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 14px 0;
+    line-height: 1.45;
+}
+
+.consent-check input {
+    flex: 0 0 auto;
+    width: 20px;
+    height: 20px;
+    margin-top: 1px;
+    accent-color: #005bb5;
+}
+
+.consent-note {
+    color: #4a4a50;
+    font-size: 13px;
+}
+
+.primary-action,
+.storage-actions button {
+    min-height: 44px;
+    padding: 10px 14px;
+    border: 1px solid #004a9f;
+    border-radius: 10px;
+    background: #005bb5;
+    color: #ffffff;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.primary-action:disabled {
+    border-color: #626269;
+    background: #626269;
+    cursor: not-allowed;
+}
+
+.underage-notice {
+    padding: 12px;
+    border: 1px solid #8b3a00;
+    border-radius: 8px;
+    background: #fff4e8;
+    color: #492400;
+}
+
+.app-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 12px;
+    padding: 8px 12px max(8px, env(safe-area-inset-bottom));
+    border-top: 1px solid var(--ios-border);
+    background: #ffffff;
+    font-size: 11px;
+}
+
+.app-footer nav,
+.data-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.app-footer button {
+    padding: 2px;
+    border: 0;
+    background: transparent;
+    color: #004a9f;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.storage-status {
+    flex-basis: 100%;
+    margin: 0;
+    color: #4a4a50;
+}
+
+.storage-banner {
+    position: fixed;
+    z-index: 10001;
+    inset: auto 12px max(12px, env(safe-area-inset-bottom));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 16px;
+    border: 1px solid #8a8a8a;
+    border-radius: 16px;
+    background: #ffffff;
+    color: #1c1c1e;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.24);
+}
+
+.storage-banner[hidden] {
+    display: none;
+}
+
+.storage-banner p {
+    margin-bottom: 0;
+    font-size: 13px;
+}
+
+.storage-actions {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 8px;
+}
+
+.storage-actions button {
+    background: #ffffff;
+    color: #003f91;
+}
+
+@media (max-width: 600px) {
+    .storage-banner {
+        inset-inline: 8px;
+        flex-direction: column;
+        align-items: stretch;
+        padding: 14px;
+    }
+
+    .storage-actions {
+        flex-direction: column;
+    }
+
+    .consent-dialog {
+        padding: 20px;
     }
 }
 /* =========================================

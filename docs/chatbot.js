@@ -12,6 +12,44 @@ const sendBtn = document.getElementById("sendBtn");
 const clearChatBtn = document.getElementById("clearChatBtn");
 const connectionStatus = document.getElementById("connectionStatus");
 const statusText = document.getElementById("statusText");
+const messageForm = document.getElementById("messageForm");
+const storageBanner = document.getElementById("storageBanner");
+const consentDialog = document.getElementById("consentDialog");
+
+function readLocalValue(key) {
+    try {
+        return window.localStorage.getItem(key);
+    } catch {
+        return null;
+    }
+}
+
+function writeLocalValue(key, value) {
+    try {
+        window.localStorage.setItem(key, value);
+        return true;
+    } catch {
+        return false;
+    }
+}
+
+function removeLocalValue(key) {
+    try {
+        window.localStorage.removeItem(key);
+    } catch {
+        // The app remains usable for this tab when browser storage is unavailable.
+    }
+}
+
+const STORAGE_CONSENT_KEY = "chatStorageConsent";
+const TERMS_CONSENT_KEY = "termsConsent";
+const CONSENT_POLICY_VERSION = "2026-12-02-draft";
+
+let allowChatStorage = readLocalValue(STORAGE_CONSENT_KEY) === "allowed";
+let serverAiAvailable = false;
+let aiStatusChecked = false;
+let aiStatusCheckPromise = null;
+let sessionConsentRecord = null;
 
 // ======================================================
 // 2. SPLASH SCREEN
@@ -27,37 +65,21 @@ window.addEventListener("load", function () {
 });
 
 // ======================================================
-// 3. CHAT MEMORY
+// 3. CHAT SESSION
 // ======================================================
-let userName = "";
-let userInterest = "";
-let userLearning = "";
 let chatHistory = [];
 
 // ======================================================
-// 4. MEMORY FUNCTIONS
-// ======================================================
-function loadMemory() {
-    userName = localStorage.getItem("userName") || "";
-    userInterest = localStorage.getItem("userInterest") || "";
-    userLearning = localStorage.getItem("userLearning") || "";
-}
-
-function saveMemory() {
-    localStorage.setItem("userName", userName);
-    localStorage.setItem("userInterest", userInterest);
-    localStorage.setItem("userLearning", userLearning);
-}
-
-// ======================================================
-// 5. CHAT HISTORY FUNCTIONS
+// 4. CHAT HISTORY STORAGE
 // ======================================================
 function saveChatHistory() {
-    localStorage.setItem("chatHistory", JSON.stringify(chatHistory));
+    return allowChatStorage && writeLocalValue("chatHistory", JSON.stringify(chatHistory));
 }
 
 function loadChatHistory() {
-    const savedHistory = localStorage.getItem("chatHistory");
+    const savedHistory = allowChatStorage
+        ? readLocalValue("chatHistory")
+        : null;
 
     if (!savedHistory) {
         return;
@@ -91,21 +113,11 @@ function loadChatHistory() {
 }
 
 // ======================================================
-// 6. MESSAGE DISPLAY
+// 5. MESSAGE DISPLAY
 // ======================================================
 function displayMessage(message, sender, savedTime = null) {
     const messageRow = document.createElement("div");
     messageRow.classList.add("message-row", sender);
-
-    const profileImg = document.createElement("img");
-
-    if (sender === "user") {
-        profileImg.src = "imgs/benny 1.jpg.jpeg";
-        profileImg.alt = "User";
-    } else {
-        profileImg.src = "imgs/PXL_20260828_133354894~2.jpg";
-        profileImg.alt = "Messenger AI";
-    }
 
     const messageBubble = document.createElement("div");
     messageBubble.classList.add("message-bubble");
@@ -119,7 +131,6 @@ function displayMessage(message, sender, savedTime = null) {
     });
 
     messageBubble.appendChild(timestamp);
-    messageRow.appendChild(profileImg);
     messageRow.appendChild(messageBubble);
     chatContainer.appendChild(messageRow);
     chatContainer.scrollTop = chatContainer.scrollHeight;
@@ -137,12 +148,16 @@ function saveMessage(message, sender) {
         time: time
     });
 
+    chatHistory = chatHistory.slice(-10);
+
     saveChatHistory();
 }
 
 function showTypingIndicator() {
     const typingMessage = document.createElement("div");
     typingMessage.classList.add("typing-indicator");
+    typingMessage.setAttribute("role", "status");
+    typingMessage.setAttribute("aria-live", "polite");
     typingMessage.innerHTML = `
         Messenger AI is typing
         <span></span>
@@ -157,7 +172,7 @@ function showTypingIndicator() {
 }
 
 // ======================================================
-// 7. TEXT NORMALIZATION
+// 6. TEXT NORMALIZATION
 // ======================================================
 function normalizeMessage(message) {
     return message
@@ -168,7 +183,7 @@ function normalizeMessage(message) {
 }
 
 // ======================================================
-// 8. GREETING AND MATH HELPERS
+// 7. GREETING AND MATH HELPERS
 // ======================================================
 const greetingResponses = [
     "Hello! How can I help you?",
@@ -260,7 +275,7 @@ function isCalculation(message) {
 }
 
 // ======================================================
-// 9. OFFLINE KNOWLEDGE
+// 8. OFFLINE KNOWLEDGE
 // ======================================================
 function searchKnowledge(message) {
     if (typeof knowledgeBase === "undefined") {
@@ -296,104 +311,10 @@ function searchKnowledge(message) {
 }
 
 // ======================================================
-// 10. OFFLINE RESPONSES
+// 9. OFFLINE RESPONSES
 // ======================================================
 function offlineResponse(userMessage) {
     const message = normalizeMessage(userMessage);
-
-    if (message.startsWith("my name is ")) {
-        userName = userMessage
-            .trim()
-            .replace(/^my name is\s+/i, "")
-            .trim();
-
-        if (!userName) {
-            return "Please tell me your name.";
-        }
-
-        saveMemory();
-
-        return `Nice to meet you, ${userName}! I'll remember your name.`;
-    }
-
-    if (message.includes("what is my name") || message.includes("what s my name")) {
-        return userName
-            ? `Your name is ${userName}!`
-            : "I don't know your name yet. Tell me by saying: My name is Benny.";
-    }
-
-    if (message.includes("forget my name")) {
-        userName = "";
-        localStorage.removeItem("userName");
-
-        return "Okay! I've forgotten your name.";
-    }
-
-    if (message.startsWith("i am learning ")) {
-        userLearning = userMessage
-            .replace(/^i am learning\s+/i, "")
-            .trim();
-
-        if (!userLearning) {
-            return "What are you learning?";
-        }
-
-        saveMemory();
-
-        return `That's wonderful! I'll remember that you're learning ${userLearning}.`;
-    }
-
-    if (message.includes("what am i learning")) {
-        return userLearning
-            ? `You're learning ${userLearning}!`
-            : "You haven't told me what you're learning yet.";
-    }
-
-    if (message.includes("forget what i am learning")) {
-        userLearning = "";
-        localStorage.removeItem("userLearning");
-
-        return "Okay! I've forgotten what you're learning.";
-    }
-
-    if (message.startsWith("i am interested in ")) {
-        userInterest = userMessage
-            .replace(/^i am interested in\s+/i, "")
-            .trim();
-
-        if (!userInterest) {
-            return "What are you interested in?";
-        }
-
-        saveMemory();
-
-        return `That's interesting! I'll remember that you're interested in ${userInterest}.`;
-    }
-
-    if (message.includes("what am i interested in")) {
-        return userInterest
-            ? `You're interested in ${userInterest}!`
-            : "You haven't told me about your interests yet.";
-    }
-
-    if (message.includes("forget my interests")) {
-        userInterest = "";
-        localStorage.removeItem("userInterest");
-
-        return "Okay! I've forgotten your interests.";
-    }
-
-    if (message === "forget everything") {
-        userName = "";
-        userInterest = "";
-        userLearning = "";
-
-        localStorage.removeItem("userName");
-        localStorage.removeItem("userInterest");
-        localStorage.removeItem("userLearning");
-
-        return "I've cleared all your saved personal memories.";
-    }
 
     if (/\b(what time is it|tell me the time|current time)\b/.test(message)) {
         const currentTime = new Date().toLocaleTimeString();
@@ -429,9 +350,19 @@ function offlineResponse(userMessage) {
 }
 
 // ======================================================
-// 11. AI API
+// 10. AI API
 // ======================================================
 async function getAIResponse(userMessage) {
+    if (!serverAiAvailable) {
+        throw new Error("AI replies are not enabled for this deployment.");
+    }
+
+    const consentRecord = readConsentRecord();
+
+    if (consentRecord?.agePath !== "adult" || !consentRecord.termsAccepted || !consentRecord.aiProcessingAccepted) {
+        throw new Error("Please confirm the age and Terms consent before using chat.");
+    }
+
     const response = await fetch("/api/chat", {
         method: "POST",
         headers: {
@@ -439,7 +370,13 @@ async function getAIResponse(userMessage) {
         },
         body: JSON.stringify({
             message: userMessage,
-            history: chatHistory
+            history: chatHistory.slice(-7, -1).map(({ sender, message }) => ({
+                sender,
+                message: message.slice(0, 1200)
+            })),
+            adultConfirmed: true,
+            termsAccepted: true,
+            aiProcessingConsent: true
         })
     });
 
@@ -459,7 +396,7 @@ async function getAIResponse(userMessage) {
 }
 
 // ======================================================
-// 12. MESSAGE FLOW
+// 11. MESSAGE FLOW
 // ======================================================
 async function sendMessage() {
     const userMessage = textField.value.trim();
@@ -482,20 +419,26 @@ async function sendMessage() {
     try {
         let response = offlineResponse(userMessage);
 
-        if (response === null) {
-            if (navigator.onLine) {
-                try {
-                    response = await getAIResponse(userMessage);
-                } catch (error) {
-                    console.error("AI connection failed:", error);
-                }
+        if (response === null && navigator.onLine) {
+            await checkAiAvailability();
+        }
+
+        if (response === null && !navigator.onLine) {
+            response = "I'm currently offline. I can still answer questions from my built-in knowledge, but I cannot answer every question without an internet connection.";
+        } else if (response === null && !serverAiAvailable) {
+            response = "AI replies are currently unavailable. I can still answer questions from my built-in knowledge.";
+        } else if (response === null && !readConsentRecord()?.aiProcessingAccepted) {
+            response = "AI replies need your optional data-sharing permission. Your message stayed in this browser; built-in answers are still available.";
+        } else if (response === null) {
+            try {
+                response = await getAIResponse(userMessage);
+            } catch (error) {
+                console.error("AI connection failed:", error);
             }
         }
 
         if (response === null || !response) {
-            response = navigator.onLine
-                ? "I couldn't find a suitable answer. Please try asking in another way."
-                : "I'm currently offline. I can still answer questions from my built-in knowledge, but I cannot answer every question without an internet connection.";
+            response = "I couldn't find a suitable answer. Please try asking in another way.";
         }
 
         typing.remove();
@@ -515,9 +458,12 @@ async function sendMessage() {
 }
 
 // ======================================================
-// 13. EVENT HANDLERS
+// 12. EVENT HANDLERS
 // ======================================================
-sendBtn.addEventListener("click", sendMessage);
+messageForm.addEventListener("submit", event => {
+    event.preventDefault();
+    sendMessage();
+});
 
 textField.addEventListener("keydown", (event) => {
     if (event.key === "Enter") {
@@ -536,23 +482,25 @@ clearChatBtn.addEventListener("click", () => {
     }
 
     chatHistory = [];
-    localStorage.removeItem("chatHistory");
+    removeLocalValue("chatHistory");
 
     chatContainer.querySelectorAll(
-        ".message-row, .typing-indicator"
+        ".message-row:not(#welcomeMessage), .typing-indicator"
     ).forEach(element => {
         element.remove();
     });
 });
 
 // ======================================================
-// 14. CONNECTION STATUS
+// 13. CONNECTION STATUS
 // ======================================================
 function updateConnectionStatus() {
     if (navigator.onLine) {
         connectionStatus.classList.remove("offline");
         connectionStatus.classList.add("online");
-        statusText.textContent = "Internet connection available";
+        statusText.textContent = serverAiAvailable
+            ? "Internet and AI available"
+            : "Internet available · built-in replies";
     } else {
         connectionStatus.classList.remove("online");
         connectionStatus.classList.add("offline");
@@ -562,6 +510,170 @@ function updateConnectionStatus() {
 
 window.addEventListener("online", updateConnectionStatus);
 window.addEventListener("offline", updateConnectionStatus);
+window.addEventListener("online", () => {
+    aiStatusChecked = false;
+    checkAiAvailability();
+});
+
+async function checkAiAvailability() {
+    if (aiStatusChecked) return;
+    if (aiStatusCheckPromise) return aiStatusCheckPromise;
+
+    aiStatusCheckPromise = (async () => {
+        try {
+            const response = await fetch("/api/status", { cache: "no-store" });
+            const status = await response.json();
+            serverAiAvailable = response.ok && status.aiAvailable === true;
+        } catch {
+            serverAiAvailable = false;
+        } finally {
+            aiStatusChecked = true;
+            aiStatusCheckPromise = null;
+            updateConnectionStatus();
+        }
+    })();
+
+    return aiStatusCheckPromise;
+}
+
+// ======================================================
+// 14. PRIVACY AND CONSENT CONTROLS
+// ======================================================
+
+function setStorageConsent(allowHistory) {
+    allowChatStorage = allowHistory;
+    writeLocalValue(STORAGE_CONSENT_KEY, allowHistory ? "allowed" : "essential");
+
+    let historySaved = false;
+    if (allowHistory) {
+        historySaved = saveChatHistory();
+    } else {
+        removeLocalValue("chatHistory");
+    }
+
+    const storageStatus = document.getElementById("storageStatus");
+    storageStatus.textContent = allowHistory && historySaved
+        ? "Chat history is saved in this browser."
+        : "Chat history stays in this tab only and will be cleared when the page is closed.";
+    storageStatus.hidden = false;
+    storageBanner.hidden = true;
+}
+
+function showStorageBanner() {
+    storageBanner.hidden = false;
+    document.getElementById("essentialStorageBtn").focus();
+}
+
+document.getElementById("essentialStorageBtn").addEventListener("click", () => {
+    setStorageConsent(false);
+});
+
+document.getElementById("chatStorageBtn").addEventListener("click", () => {
+    setStorageConsent(true);
+});
+
+document.getElementById("privacySettingsBtn").addEventListener("click", showStorageBanner);
+document.getElementById("aiConsentSettingsBtn").addEventListener("click", () => {
+    consentDialog.showModal();
+    document.getElementById("aiProcessingConsent").focus();
+});
+
+document.getElementById("deleteDataBtn").addEventListener("click", () => {
+    const confirmed = window.confirm(
+        "Delete all Messenger AI data saved in this browser? This cannot remove data already sent to an AI or browser speech provider."
+    );
+
+    if (!confirmed) return;
+
+    ["chatHistory", "userName", "userInterest", "userLearning", STORAGE_CONSENT_KEY, TERMS_CONSENT_KEY]
+        .forEach(removeLocalValue);
+
+    chatHistory = [];
+    sessionConsentRecord = null;
+    consentForm.reset();
+    underageNotice.hidden = true;
+    consentContinueBtn.disabled = false;
+    chatContainer.querySelectorAll(".message-row:not(#welcomeMessage), .typing-indicator")
+        .forEach(element => element.remove());
+    storageBanner.hidden = false;
+    consentDialog.showModal();
+});
+
+const consentForm = document.getElementById("consentForm");
+const underageNotice = document.getElementById("underageNotice");
+const consentContinueBtn = document.getElementById("consentContinueBtn");
+const aiProcessingConsent = document.getElementById("aiProcessingConsent");
+
+consentForm.querySelectorAll('input[name="agePath"]').forEach(option => {
+    option.addEventListener("change", () => {
+        if (!option.checked) return;
+        const underage = option.value !== "adult";
+        underageNotice.hidden = !underage;
+        consentContinueBtn.disabled = underage;
+    });
+});
+
+consentForm.addEventListener("submit", event => {
+    event.preventDefault();
+
+    if (!consentForm.reportValidity()) return;
+
+    const agePath = consentForm.elements.agePath.value;
+    if (agePath !== "adult") {
+        underageNotice.hidden = false;
+        return;
+    }
+
+    sessionConsentRecord = {
+        acceptedAt: new Date().toISOString(),
+        agePath,
+        termsAccepted: true,
+        aiProcessingAccepted: aiProcessingConsent.checked,
+        policyVersion: CONSENT_POLICY_VERSION
+    };
+    writeLocalValue(TERMS_CONSENT_KEY, JSON.stringify(sessionConsentRecord));
+    consentDialog.close();
+});
+
+function readConsentRecord() {
+    if (sessionConsentRecord) return sessionConsentRecord;
+
+    try {
+        return JSON.parse(readLocalValue(TERMS_CONSENT_KEY) || "null");
+    } catch {
+        return null;
+    }
+}
+
+const storedConsent = readConsentRecord();
+
+if (storedConsent?.policyVersion === CONSENT_POLICY_VERSION && storedConsent.agePath === "adult" && storedConsent.termsAccepted) {
+    document.getElementById("termsConsent").checked = true;
+    consentForm.elements.agePath.value = "adult";
+    aiProcessingConsent.checked = storedConsent.aiProcessingAccepted === true;
+}
+
+if (storedConsent?.policyVersion !== CONSENT_POLICY_VERSION || storedConsent.agePath !== "adult" || !storedConsent.termsAccepted) {
+    consentDialog.showModal();
+}
+
+if (!readLocalValue(STORAGE_CONSENT_KEY)) {
+    storageBanner.hidden = false;
+}
+
+// Keep the chat window above the on-screen keyboard on mobile browsers.
+function updateViewportHeight() {
+    const viewportHeight = window.visualViewport?.height || window.innerHeight;
+    document.documentElement.style.setProperty("--app-height", `${viewportHeight}px`);
+}
+
+updateViewportHeight();
+window.visualViewport?.addEventListener("resize", updateViewportHeight);
+window.addEventListener("resize", updateViewportHeight);
+
+consentDialog.addEventListener("cancel", event => {
+    event.preventDefault();
+});
 
 // ======================================================
 // 15. VOICE CHAT ENGINE
@@ -805,20 +917,18 @@ async function processVoiceMessage(message) {
         // Check offline knowledge first
         let response = offlineResponse(message);
 
-        // Contact Gemini if no offline answer exists
-        if (response === null) {
+        if (response === null && navigator.onLine) {
+            await checkAiAvailability();
+        }
 
-            if (navigator.onLine) {
-
-                response = await getAIResponse(message);
-
-            } else {
-
-                response =
-                    "I'm currently offline. Please connect to the internet so I can answer that question.";
-
-            }
-
+        if (response === null && !navigator.onLine) {
+            response = "I'm currently offline. I can still answer from built-in knowledge.";
+        } else if (response === null && !serverAiAvailable) {
+            response = "AI replies are currently unavailable. I can still answer from built-in knowledge.";
+        } else if (response === null && !readConsentRecord()?.aiProcessingAccepted) {
+            response = "AI replies need your optional data-sharing permission. Your speech transcript stayed in this browser.";
+        } else if (response === null) {
+            response = await getAIResponse(message);
         }
 
         if (!response) {
@@ -1094,6 +1204,7 @@ if (voiceMuteBtn) {
                 "fa-solid fa-microphone-slash";
 
             voiceMuteLabel.textContent = "Unmute";
+            voiceMuteBtn.setAttribute("aria-label", "Unmute microphone");
 
             updateVoiceState(
                 "Microphone muted",
@@ -1108,6 +1219,7 @@ if (voiceMuteBtn) {
                 "fa-solid fa-microphone";
 
             voiceMuteLabel.textContent = "Mute";
+            voiceMuteBtn.setAttribute("aria-label", "Mute microphone");
 
             updateVoiceState(
                 "Ready when you are",
@@ -1124,7 +1236,6 @@ if (voiceMuteBtn) {
 // ======================================================
 // 16. STARTUP
 // ======================================================
-loadMemory();
 loadChatHistory();
 updateConnectionStatus();
-textField.focus();
+checkAiAvailability();
