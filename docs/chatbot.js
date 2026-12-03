@@ -352,7 +352,7 @@ function offlineResponse(userMessage) {
 // ======================================================
 // 10. AI API
 // ======================================================
-async function getAIResponse(userMessage) {
+async function getAIResponse(userMessage, signal = undefined) {
     if (!serverAiAvailable) {
         throw new Error("AI replies are not enabled for this deployment.");
     }
@@ -365,6 +365,7 @@ async function getAIResponse(userMessage) {
 
     const response = await fetch("/api/chat", {
         method: "POST",
+        signal,
         headers: {
             "Content-Type": "application/json"
         },
@@ -709,6 +710,9 @@ let microphoneMuted = false;
 let isListening = false;
 let isProcessingVoice = false;
 let isSpeaking = false;
+let activeVoiceRequestId = 0;
+let voiceRequestController = null;
+let activeSpeechId = 0;
 
 
 // ======================================================
@@ -729,6 +733,25 @@ function updateVoiceState(title, description, animation = "") {
         voiceScreen.classList.add(animation);
     }
 
+}
+
+function updateVoiceActionButton() {
+    const interruptAvailable = isSpeaking || isProcessingVoice;
+    const actionLabel = document.getElementById("voiceActionLabel");
+    const icon = voicePreviewBtn.querySelector("i");
+
+    actionLabel.textContent = interruptAvailable ? "Interrupt & ask" : "Start talking";
+    voicePreviewBtn.setAttribute(
+        "aria-label",
+        interruptAvailable ? "Interrupt Messenger AI and ask a question" : "Start talking"
+    );
+    voicePreviewBtn.title = interruptAvailable
+        ? "Stop the current reply and ask a question"
+        : "Start talking";
+    voicePreviewBtn.classList.toggle("is-interrupting", interruptAvailable);
+    icon.className = interruptAvailable
+        ? "fa-solid fa-stop"
+        : "fa-solid fa-microphone";
 }
 
 
@@ -768,6 +791,8 @@ function openVoiceChat() {
     isListening = false;
     isProcessingVoice = false;
     isSpeaking = false;
+    activeVoiceRequestId += 1;
+    voiceRequestController = null;
 
     voiceMuteBtn.classList.remove("is-muted");
 
@@ -775,6 +800,8 @@ function openVoiceChat() {
         "fa-solid fa-microphone";
 
     voiceMuteLabel.textContent = "Mute";
+
+    updateVoiceActionButton();
 
     updateVoiceState(
         "Ready when you are",
@@ -794,12 +821,17 @@ function closeVoiceChat() {
 
     stopListening();
 
+    activeVoiceRequestId += 1;
+    voiceRequestController?.abort();
+    voiceRequestController = null;
+    activeSpeechId += 1;
+
     if (recognition) {
         recognition.abort();
         recognition = null;
     }
 
-    window.speechSynthesis.cancel();
+    window.speechSynthesis?.cancel();
 
     isSpeaking = false;
     isProcessingVoice = false;
@@ -810,6 +842,8 @@ function closeVoiceChat() {
         "is-speaking",
         "is-listening"
     );
+
+    updateVoiceActionButton();
 
 }
 
@@ -836,6 +870,7 @@ function speakResponse(message) {
     window.speechSynthesis.cancel();
 
     const speech = new SpeechSynthesisUtterance(message);
+    const speechId = ++activeSpeechId;
 
     speech.lang = "en-US";
     speech.rate = 1;
@@ -843,7 +878,10 @@ function speakResponse(message) {
 
     speech.onstart = function () {
 
+        if (speechId !== activeSpeechId) return;
+
         isSpeaking = true;
+        updateVoiceActionButton();
 
         updateVoiceState(
             "Messenger AI is speaking",
@@ -855,7 +893,10 @@ function speakResponse(message) {
 
     speech.onend = function () {
 
+        if (speechId !== activeSpeechId) return;
+
         isSpeaking = false;
+        updateVoiceActionButton();
 
         if (!voiceSessionActive) return;
 
@@ -868,9 +909,12 @@ function speakResponse(message) {
 
     speech.onerror = function (event) {
 
+        if (speechId !== activeSpeechId || event.error === "canceled") return;
+
         console.error("Speech error:", event.error);
 
         isSpeaking = false;
+        updateVoiceActionButton();
 
         if (!voiceSessionActive) return;
 
@@ -900,7 +944,11 @@ async function processVoiceMessage(message) {
         return;
     }
 
+    const requestId = ++activeVoiceRequestId;
+    const requestController = new AbortController();
+    voiceRequestController = requestController;
     isProcessingVoice = true;
+    updateVoiceActionButton();
 
     // Display the user's spoken message
     displayMessage(message, "user");
@@ -921,6 +969,8 @@ async function processVoiceMessage(message) {
             await checkAiAvailability();
         }
 
+        if (requestId !== activeVoiceRequestId || !voiceSessionActive) return;
+
         if (response === null && !navigator.onLine) {
             response = "I'm currently offline. I can still answer from built-in knowledge.";
         } else if (response === null && !serverAiAvailable) {
@@ -928,8 +978,10 @@ async function processVoiceMessage(message) {
         } else if (response === null && !readConsentRecord()?.aiProcessingAccepted) {
             response = "AI replies need your optional data-sharing permission. Your speech transcript stayed in this browser.";
         } else if (response === null) {
-            response = await getAIResponse(message);
+            response = await getAIResponse(message, requestController.signal);
         }
+
+        if (requestId !== activeVoiceRequestId || !voiceSessionActive) return;
 
         if (!response) {
 
@@ -952,6 +1004,10 @@ async function processVoiceMessage(message) {
 
     } catch (error) {
 
+        if (requestId !== activeVoiceRequestId || error.name === "AbortError") {
+            return;
+        }
+
         console.error("Voice chat error:", error);
 
         const errorMessage =
@@ -969,7 +1025,11 @@ async function processVoiceMessage(message) {
 
     } finally {
 
-        isProcessingVoice = false;
+        if (requestId === activeVoiceRequestId) {
+            isProcessingVoice = false;
+            voiceRequestController = null;
+            updateVoiceActionButton();
+        }
 
     }
 
@@ -1005,7 +1065,7 @@ function startListening() {
     }
 
     // Stop any previous speech
-    window.speechSynthesis.cancel();
+    window.speechSynthesis?.cancel();
 
     recognition = new SpeechRecognition();
 
@@ -1128,6 +1188,34 @@ function startListening() {
 
 }
 
+function interruptAndAsk() {
+    activeSpeechId += 1;
+    window.speechSynthesis?.cancel();
+
+    activeVoiceRequestId += 1;
+    voiceRequestController?.abort();
+    voiceRequestController = null;
+    isSpeaking = false;
+    isProcessingVoice = false;
+
+    if (microphoneMuted) {
+        updateVoiceActionButton();
+        updateVoiceState(
+            "Reply stopped",
+            "Unmute your microphone, then tap Start talking to ask a question."
+        );
+        return;
+    }
+
+    updateVoiceState(
+        "Interrupted",
+        "Go ahead. I'm listening.",
+        "is-listening"
+    );
+    updateVoiceActionButton();
+    startListening();
+}
+
 
 // ======================================================
 // 8. BUTTON EVENTS
@@ -1165,6 +1253,11 @@ if (voiceEndBtn) {
 if (voicePreviewBtn) {
 
     voicePreviewBtn.addEventListener("click", function () {
+
+        if (isSpeaking || isProcessingVoice) {
+            interruptAndAsk();
+            return;
+        }
 
         if (microphoneMuted) {
 

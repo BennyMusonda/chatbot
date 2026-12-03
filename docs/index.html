@@ -132,18 +132,17 @@
                 <!-- ANIMATED VOICE ORB -->
                 <div
                     class="voice-orb-wrap"
-                    aria-hidden="true"
                 >
 
-                    <div class="voice-orb-ring ring-one"></div>
-                    <div class="voice-orb-ring ring-two"></div>
+                    <div class="voice-orb-ring ring-one" aria-hidden="true"></div>
+                    <div class="voice-orb-ring ring-two" aria-hidden="true"></div>
 
                     <div class="voice-orb">
-
-                        <div class="orb-highlight"></div>
-
-                        <i class="fa-solid fa-wave-square" aria-hidden="true"></i>
-
+                        <img
+                            class="voice-profile-image"
+                            src="./imgs/Blue%20Chatbot%20Speech%20Bubble%20Icon.png"
+                            alt="Messenger AI profile"
+                        >
                     </div>
 
                 </div>
@@ -227,7 +226,8 @@
                     aria-label="Start talking"
                     title="Start talking"
                 >
-                    <i class="fa-regular fa-circle-dot" aria-hidden="true"></i>
+                    <i class="fa-solid fa-microphone" aria-hidden="true"></i>
+                    <span id="voiceActionLabel">Start talking</span>
                 </button>
 
                 
