@@ -43,7 +43,7 @@ function removeLocalValue(key) {
 
 const STORAGE_CONSENT_KEY = "chatStorageConsent";
 const TERMS_CONSENT_KEY = "termsConsent";
-const CONSENT_POLICY_VERSION = "2026-12-02-draft";
+const CONSENT_POLICY_VERSION = "2026-12-20";
 
 let allowChatStorage = readLocalValue(STORAGE_CONSENT_KEY) === "allowed";
 let serverAiAvailable = false;
